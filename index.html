@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Run Checklist + Interval Timer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel:#0f1620;
+      --card:#111b27;
+      --line:rgba(255,255,255,.10);
+      --soft:rgba(255,255,255,.07);
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.70);
+      --accent:#7ee0b0;
+      --accent2:#8bb7ff;
+      --warn:#ffce7a;
+      --danger:#ff7a7a;
+      --radius:18px;
+      --shadow: 0 18px 45px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Kanit", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(900px 500px at 20% 10%, rgba(126,224,176,.10), transparent 60%),
+        radial-gradient(800px 500px at 80% 20%, rgba(139,183,255,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg), #070a0f);
+      color:var(--text);
+      padding: 14px;
+    }
+    .wrap{max-width:980px;margin:0 auto;display:grid;gap:12px}
+    .top{
+      display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+      padding:12px 12px;border:1px solid var(--line);border-radius: var(--radius);
+      background: rgba(255,255,255,.03);
+    }
+    .title{display:flex;flex-direction:column;gap:2px}
+    .title h1{margin:0;font-size:18px;line-height:1.2}
+    .title .sub{color:var(--muted);font-size:13px}
+    .btn{
+      appearance:none;border:1px solid var(--line);background: rgba(255,255,255,.04);
+      color:var(--text);padding:10px 12px;border-radius:14px;font-weight:700;cursor:pointer;
+      transition:.15s ease;
+    }
+    .btn:active{transform:scale(.98)}
+    .btn.primary{border-color:rgba(126,224,176,.35);background: rgba(126,224,176,.10)}
+    .btn.danger{border-color:rgba(255,122,122,.35);background: rgba(255,122,122,.10)}
+    .grid{display:grid;gap:12px;grid-template-columns: 1fr}
+    @media(min-width:920px){ .grid{grid-template-columns: 1fr 1fr} }
+    .card{
+      border:1px solid var(--line);border-radius: var(--radius);
+      background: rgba(255,255,255,.03);box-shadow: var(--shadow);overflow:hidden;
+    }
+    .head{
+      padding:12px 12px;border-bottom:1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+      background: rgba(0,0,0,.12);
+    }
+    .head h2{margin:0;font-size:14px}
+    .badge{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+    .content{padding:12px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .kpi{
+      flex:1 1 180px;
+      border:1px solid var(--soft);border-radius: 16px;
+      background: rgba(255,255,255,.02);
+      padding:10px 12px;
+    }
+    .kpi .label{color:var(--muted);font-size:12px}
+    .kpi .value{font-size:20px;font-weight:800;margin-top:2px}
+    .kpi .hint{color:var(--muted);font-size:12px;margin-top:4px}
+    .mini{font-size:12px;color:var(--muted)}
+    .list{display:grid;gap:10px;margin-top:10px}
+    .item{
+      display:flex;align-items:flex-start;gap:10px;
+      border:1px solid var(--soft);border-radius: 16px;
+      padding:10px 10px;background: rgba(255,255,255,.02);
+    }
+    input[type="checkbox"]{
+      width:22px;height:22px;accent-color: var(--accent);margin-top:2px;
+    }
+    .item .txt{flex:1}
+    .item .name{font-weight:800}
+    .item .desc{color:var(--muted);font-size:13px;line-height:1.35;margin-top:2px}
+    .item .meta{color:var(--muted);font-size:12px;margin-top:6px}
+    .divider{height:1px;background:var(--line);margin:12px 0}
+    .controls{display:grid;gap:10px}
+    .field{
+      display:grid;gap:6px;
+      border:1px solid var(--soft);border-radius:16px;background: rgba(255,255,255,.02);
+      padding:10px 10px;
+    }
+    label{font-size:12px;color:var(--muted)}
+    input[type="number"]{
+      width:100%;
+      padding:10px 10px;border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.20);
+      color:var(--text);
+      font-size:14px;
+      outline:none;
+    }
+    .timerBox{
+      border:1px solid rgba(139,183,255,.25);
+      background: linear-gradient(180deg, rgba(139,183,255,.10), rgba(255,255,255,.02));
+      border-radius: 18px;
+      padding:12px;
+      display:grid;gap:10px;
+    }
+    .big{
+      display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    }
+    .phase{
+      font-weight:900;font-size:16px;
+      padding:6px 10px;border-radius:999px;border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+    }
+    .time{
+      font-size:42px;font-weight:900;letter-spacing:1px;line-height:1;
+    }
+    .subline{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .note{
+      color:var(--muted);font-size:12px;line-height:1.35
+    }
+    .ok{color:rgba(126,224,176,.95)}
+    .warn{color:rgba(255,206,122,.95)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="top">
+      <div class="title">
+        <h1>Checklist + Interval Run (มือถือใช้ได้)</h1>
+        <div class="sub">ติ๊กงานรายวัน + ตั้งวิ่งเร็ว/วิ่งช้าเอง • เปลี่ยนช่วง = ดัง 3 วิ + สั่น</div>
+      </div>
+      <div class="row">
+        <button class="btn" id="todayResetBtn">รีเซ็ต “วันนี้”</button>
+        <button class="btn danger" id="allResetBtn">ล้างทั้งหมด</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Checklist -->
+      <section class="card">
+        <div class="head">
+          <h2>เช็คลิสต์ “วันนี้”</h2>
+          <span class="badge" id="dateBadge"></span>
+        </div>
+        <div class="content">
+          <div class="row">
+            <div class="kpi">
+              <div class="label">ทำครบวันนี้</div>
+              <div class="value"><span id="doneToday">0</span>/5</div>
+              <div class="hint">เป้า: ทำให้ได้ ≥ 5 วัน/สัปดาห์</div>
+            </div>
+            <div class="kpi">
+              <div class="label">ทำครบทั้งหมด (สะสม)</div>
+              <div class="value"><span id="totalDone">0</span> วัน</div>
+              <div class="hint">เก็บในเครื่องอัตโนมัติ</div>
+            </div>
+          </div>
+
+          <div class="list" id="checklist"></div>
+
+          <div class="divider"></div>
+          <div class="note">
+            ทิป: ถ้าอยากให้คะแนน InBody ขึ้นไว → <span class="ok">งดน้ำหวาน</span> + <span class="ok">เดินหลังอาหาร 10 นาที</span> คือคุ้มสุด
+          </div>
+        </div>
+      </section>
+
+      <!-- Interval Timer -->
+      <section class="card">
+        <div class="head">
+          <h2>โหมดวิ่งสลับ (Interval)</h2>
+          <span class="badge">ปรับเวลาเองได้</span>
+        </div>
+        <div class="content">
+          <div class="controls">
+            <div class="row">
+              <div class="field" style="flex:1 1 160px;">
+                <label>วิ่งเร็ว (นาที)</label>
+                <input type="number" min="1" step="1" id="fastMin" value="1">
+              </div>
+              <div class="field" style="flex:1 1 160px;">
+                <label>วิ่งช้า/เดิน (นาที)</label>
+                <input type="number" min="1" step="1" id="slowMin" value="1">
+              </div>
+              <div class="field" style="flex:1 1 160px;">
+                <label>จำนวนรอบ</label>
+                <input type="number" min="1" step="1" id="rounds" value="10">
+              </div>
+            </div>
+
+            <div class="row">
+              <button class="btn primary" id="startBtn">เริ่ม (ขอสิทธิ์เสียง/สั่น)</button>
+              <button class="btn" id="pauseBtn" disabled>พัก</button>
+              <button class="btn" id="resumeBtn" disabled>ต่อ</button>
+              <button class="btn danger" id="stopBtn" disabled>หยุด</button>
+            </div>
+
+            <div class="timerBox">
+              <div class="big">
+                <div class="phase" id="phaseLabel">พร้อม</div>
+                <div class="time" id="timeLeft">00:00</div>
+              </div>
+              <div class="subline">
+                <div>รอบ: <b id="roundNow">0</b>/<b id="roundMax">0</b></div>
+                <div>รวมเวลาประมาณ: <b id="totalTime">0</b> นาที</div>
+                <div id="supportInfo" class="warn"></div>
+              </div>
+              <div class="note">
+                สัญญาณเปลี่ยนช่วง: <b>บี๊บ 3 ครั้ง + สั่น</b><br>
+                หมายเหตุ: iPhone มักไม่ยอมให้สั่นในเว็บ และบางเครื่องจะต้องกดปุ่มเริ่มก่อนถึงมีเสียง
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+<script>
+/* ---------------------------
+   Storage + Helpers
+----------------------------*/
+const STORAGE_KEY = "runChecklist_v1";
+
+function todayKey(){
+  const d = new Date();
+  // local date key YYYY-MM-DD
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth()+1).padStart(2,"0");
+  const dd = String(d.getDate()).padStart(2,"0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return {days:{}, totalDone:0};
+    return JSON.parse(raw);
+  }catch{
+    return {days:{}, totalDone:0};
+  }
+}
+function saveState(st){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+}
+function fmtMMSS(sec){
+  const m = Math.floor(sec/60);
+  const s = sec % 60;
+  return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+
+/* ---------------------------
+   Checklist
+----------------------------*/
+const ITEMS = [
+  { id:"run",  name:"วิ่ง/เดิน (ตามตาราง)", desc:"เช่น วิ่งเร็ว 1 นาที + เดิน 1 นาที × รอบที่ตั้งไว้" },
+  { id:"legs", name:"เวทขา (ท่าเดียว)", desc:"Squat 40 ครั้ง หรือ Wall Sit 2 นาที" },
+  { id:"walk10", name:"เดินหลังอาหาร 10 นาที", desc:"อย่างน้อย 1 มื้อก็พอ (คุ้มสุด)" },
+  { id:"noSweet", name:"งดน้ำหวาน", desc:"ชาเย็น/ชานม/น้ำอัดลม = ตัดคะแนนแรง" },
+  { id:"protein", name:"โปรตีนเพิ่ม 1 อย่าง", desc:"ไข่ต้ม 2 ฟอง หรือ นม/โยเกิร์ต 1 กล่อง หรือ อกไก่/ปลา" },
+];
+
+const dateBadge = document.getElementById("dateBadge");
+const checklistEl = document.getElementById("checklist");
+const doneTodayEl = document.getElementById("doneToday");
+const totalDoneEl = document.getElementById("totalDone");
+const todayResetBtn = document.getElementById("todayResetBtn");
+const allResetBtn = document.getElementById("allResetBtn");
+
+let state = loadState();
+let tKey = todayKey();
+
+function ensureToday(){
+  if(!state.days[tKey]){
+    state.days[tKey] = { checks:{} , completed:false };
+    saveState(state);
+  }
+}
+function renderChecklist(){
+  ensureToday();
+  dateBadge.textContent = `วันนี้: ${tKey}`;
+
+  checklistEl.innerHTML = "";
+  for(const it of ITEMS){
+    const checked = !!state.days[tKey].checks[it.id];
+
+    const row = document.createElement("div");
+    row.className = "item";
+    row.innerHTML = `
+      <input type="checkbox" ${checked ? "checked":""} aria-label="${it.name}">
+      <div class="txt">
+        <div class="name">${it.name}</div>
+        <div class="desc">${it.desc}</div>
+        <div class="meta">ติ๊กไว้ ระบบจะจำอัตโนมัติ</div>
+      </div>
+    `;
+    const cb = row.querySelector("input");
+    cb.addEventListener("change", ()=>{
+      state.days[tKey].checks[it.id] = cb.checked;
+      recalcDayCompletion();
+      saveState(state);
+      renderStats();
+    });
+
+    checklistEl.appendChild(row);
+  }
+
+  recalcDayCompletion();
+  renderStats();
+}
+
+function countCheckedToday(){
+  const checks = state.days[tKey].checks;
+  let c = 0;
+  for(const it of ITEMS){
+    if(checks[it.id]) c++;
+  }
+  return c;
+}
+
+function recalcDayCompletion(){
+  const done = countCheckedToday();
+  const isComplete = done === ITEMS.length;
+
+  // ถ้าวันนี้เพิ่งครบ 5/5 ครั้งแรก -> เพิ่ม totalDone
+  if(isComplete && !state.days[tKey].completed){
+    state.days[tKey].completed = true;
+    state.totalDone = (state.totalDone || 0) + 1;
+  }
+  // ถ้าก่อนหน้านี้เคยครบแล้ว แต่ผู้ใช้เอาติ๊กออก -> ลด totalDone
+  if(!isComplete && state.days[tKey].completed){
+    state.days[tKey].completed = false;
+    state.totalDone = Math.max(0, (state.totalDone || 0) - 1);
+  }
+  saveState(state);
+}
+
+function renderStats(){
+  const done = countCheckedToday();
+  doneTodayEl.textContent = done;
+  totalDoneEl.textContent = state.totalDone || 0;
+}
+
+todayResetBtn.addEventListener("click", ()=>{
+  ensureToday();
+  state.days[tKey] = { checks:{}, completed:false };
+  saveState(state);
+  renderChecklist();
+});
+
+allResetBtn.addEventListener("click", ()=>{
+  if(!confirm("ล้างข้อมูลทั้งหมด? (เช็คลิสต์สะสมจะหาย)")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = loadState();
+  renderChecklist();
+});
+
+/* เปลี่ยนวันอัตโนมัติถ้าค้างข้ามคืน */
+setInterval(()=>{
+  const nowKey = todayKey();
+  if(nowKey !== tKey){
+    tKey = nowKey;
+    renderChecklist();
+  }
+}, 5000);
+
+/* ---------------------------
+   Interval Timer (Beep + Vibration)
+----------------------------*/
+const fastMinEl = document.getElementById("fastMin");
+const slowMinEl = document.getElementById("slowMin");
+const roundsEl  = document.getElementById("rounds");
+
+const startBtn  = document.getElementById("startBtn");
+const pauseBtn  = document.getElementById("pauseBtn");
+const resumeBtn = document.getElementById("resumeBtn");
+const stopBtn   = document.getElementById("stopBtn");
+
+const phaseLabel= document.getElementById("phaseLabel");
+const timeLeftEl= document.getElementById("timeLeft");
+const roundNowEl= document.getElementById("roundNow");
+const roundMaxEl= document.getElementById("roundMax");
+const totalTimeEl= document.getElementById("totalTime");
+const supportInfo= document.getElementById("supportInfo");
+
+let timer = {
+  running:false,
+  paused:false,
+  phase:"ready", // fast | slow | ready | done
+  roundNow:0,
+  roundMax:0,
+  secLeft:0,
+  tickId:null
+};
+
+function updateTotalTime(){
+  const fast = Number(fastMinEl.value || 1);
+  const slow = Number(slowMinEl.value || 1);
+  const r = Number(roundsEl.value || 1);
+  totalTimeEl.textContent = (fast+slow)*r;
+}
+[fastMinEl, slowMinEl, roundsEl].forEach(el=>el.addEventListener("input", updateTotalTime));
+updateTotalTime();
+
+/* Web Audio beep (ต้องกดปุ่มเริ่มก่อน) */
+let audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if(audioCtx.state === "suspended") audioCtx.resume();
+}
+function beepOnce(durationMs=120, freq=880){
+  if(!audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.frequency.value = freq;
+  o.type = "sine";
+  g.gain.value = 0.12;
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start();
+  setTimeout(()=>{ o.stop(); }, durationMs);
+}
+async function cueChange(){
+  // 3 บี๊บ + สั่นเป็นแพทเทิร์น
+  // บี๊บ 3 ครั้ง
+  beepOnce(110, 880);
+  setTimeout(()=>beepOnce(110, 880), 180);
+  setTimeout(()=>beepOnce(110, 880), 360);
+
+  // สั่น (ถ้ารองรับ)
+  if(navigator.vibrate){
+    // สั่น-พัก-สั่น-พัก-สั่น
+    navigator.vibrate([120, 80, 120, 80, 120]);
+  }
+}
+
+function setPhase(phase, sec){
+  timer.phase = phase;
+  timer.secLeft = sec;
+
+  if(phase === "fast") phaseLabel.textContent = "วิ่งเร็ว";
+  else if(phase === "slow") phaseLabel.textContent = "วิ่งช้า/เดิน";
+  else if(phase === "done") phaseLabel.textContent = "จบแล้ว";
+  else phaseLabel.textContent = "พร้อม";
+
+  timeLeftEl.textContent = fmtMMSS(timer.secLeft);
+  roundNowEl.textContent = timer.roundNow;
+  roundMaxEl.textContent = timer.roundMax;
+}
+
+function stopTimer(){
+  timer.running = false;
+  timer.paused = false;
+  if(timer.tickId) clearInterval(timer.tickId);
+  timer.tickId = null;
+
+  setPhase("ready", 0);
+  startBtn.disabled = false;
+  pauseBtn.disabled = true;
+  resumeBtn.disabled = true;
+  stopBtn.disabled = true;
+}
+
+function startTimer(){
+  const fastM = Math.max(1, Number(fastMinEl.value || 1));
+  const slowM = Math.max(1, Number(slowMinEl.value || 1));
+  const rounds = Math.max(1, Number(roundsEl.value || 1));
+
+  timer.running = true;
+  timer.paused = false;
+  timer.roundNow = 1;
+  timer.roundMax = rounds;
+
+  startBtn.disabled = true;
+  pauseBtn.disabled = false;
+  resumeBtn.disabled = true;
+  stopBtn.disabled = false;
+
+  // เริ่มที่ "วิ่งเร็ว"
+  setPhase("fast", fastM * 60);
+  cueChange(); // เริ่มก็ให้คิว 1 ครั้ง
+
+  timer.tickId = setInterval(async ()=>{
+    if(!timer.running || timer.paused) return;
+
+    timer.secLeft -= 1;
+    if(timer.secLeft < 0) timer.secLeft = 0;
+    timeLeftEl.textContent = fmtMMSS(timer.secLeft);
+
+    if(timer.secLeft === 0){
+      // เปลี่ยนช่วง
+      const fastSec = fastM * 60;
+      const slowSec = slowM * 60;
+
+      if(timer.phase === "fast"){
+        setPhase("slow", slowSec);
+        await cueChange();
+      }else if(timer.phase === "slow"){
+        // จบรอบ
+        if(timer.roundNow >= timer.roundMax){
+          setPhase("done", 0);
+          await cueChange();
+          stopTimer();
+          // ติ๊ก checklist "วิ่ง/เดิน" ให้อัตโนมัติ (ถ้าต้องการ)
+          autoCheckRun();
+        }else{
+          timer.roundNow += 1;
+          setPhase("fast", fastSec);
+          await cueChange();
+        }
+      }
+    }
+  }, 1000);
+}
+
+function autoCheckRun(){
+  // ถ้าวันนี้ยังไม่ติ๊ก "วิ่ง/เดิน" ให้ติ๊กให้
+  ensureToday();
+  if(!state.days[tKey].checks["run"]){
+    state.days[tKey].checks["run"] = true;
+    recalcDayCompletion();
+    saveState(state);
+    renderChecklist();
+  }
+}
+
+/* ปุ่มควบคุม */
+startBtn.addEventListener("click", ()=>{
+  // ต้องเรียกจากการกดปุ่มเพื่อให้เสียงทำงาน
+  ensureAudio();
+
+  // แจ้งการรองรับ
+  const vib = !!navigator.vibrate;
+  supportInfo.textContent = vib
+    ? "รองรับสั่น ✅ (ถ้าเปิดโหมดสั่น/ไม่ปิด Haptics)"
+    : "เครื่อง/เบราว์เซอร์นี้อาจไม่รองรับสั่น (iPhone มักไม่สั่น)";
+
+  startTimer();
+});
+
+pauseBtn.addEventListener("click", ()=>{
+  if(!timer.running) return;
+  timer.paused = true;
+  pauseBtn.disabled = true;
+  resumeBtn.disabled = false;
+});
+
+resumeBtn.addEventListener("click", ()=>{
+  if(!timer.running) return;
+  timer.paused = false;
+  pauseBtn.disabled = false;
+  resumeBtn.disabled = true;
+});
+
+stopBtn.addEventListener("click", ()=>{
+  stopTimer();
+});
+
+/* เริ่มต้น */
+renderChecklist();
+stopTimer();
+</script>
+</body>
+</html>
