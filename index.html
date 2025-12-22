@@ -593,16 +593,23 @@ function warmResume(){
   renderWarmup();
 
   warmStopTick();
-  warmTickId = setInterval(()=>{
-    if(!st.running || st.done) return;
-    const now = Date.now();
-    const elapsed = Math.floor((now - (st.lastTs || now))/1000);
-    st.lastTs = now;
+warmTickId = setInterval(()=>{
+  if(!st.running || st.done) return;
 
-    warmAdvanceBy(elapsed, true);
-    saveAppState();
-    renderWarmup();
-  }, 1000);
+  const now = Date.now();
+  const deltaMs = now - (st.lastTs || now);
+  let totalMs = deltaMs + (st.msCarry || 0);
+
+  const elapsed = Math.floor(totalMs / 1000);
+  st.msCarry = totalMs % 1000;
+  st.lastTs = now;
+
+  if (elapsed > 0) warmAdvanceBy(elapsed, true);
+
+  saveAppState();
+  renderWarmup();
+}, 1000);
+
 }
 
 function warmDone(){
@@ -1003,13 +1010,15 @@ async function cueChange(){
 let timer = {
   running:false,
   paused:false,
-  phase:"ready",     // fast | slow | ready | done
+  phase:"ready",
   roundNow:0,
   roundMax:0,
   secLeft:0,
   tickId:null,
-  lastTs:null,       // for resume-safe
+  lastTs:null,
+  msCarry: 0, // ✅ เพิ่ม
 };
+
 
 function updateTotalTime(){
   const fast = Number(fastMinEl.value || 1);
@@ -1119,6 +1128,7 @@ function stopTimer(silent=false){
   timer.roundMax = 0;
   timer.secLeft = 0;
   timer.lastTs = null;
+  timer.msCarry = 0;
 
   setPhase("ready", 0);
   syncButtons();
@@ -1137,6 +1147,7 @@ async function startTimer(){
   timer.roundNow = 1;
   timer.roundMax = rounds;
   timer.lastTs = Date.now();
+  timer.msCarry = 0;
 
   setPhase("fast", Math.round(fastM*60));
   syncButtons();
@@ -1155,12 +1166,17 @@ async function startTimer(){
       return;
     }
 
-    const now = Date.now();
-    const elapsed = Math.floor((now - (timer.lastTs || now))/1000);
-    timer.lastTs = now;
+const now = Date.now();
+const deltaMs = now - (timer.lastTs || now);
+let totalMs = deltaMs + (timer.msCarry || 0);
 
-    // Advance by elapsed (usually 1s, but if tab sleeps it could be more)
-    await advanceBy(elapsed, false);
+const elapsed = Math.floor(totalMs / 1000);
+timer.msCarry = totalMs % 1000;
+timer.lastTs = now;
+
+if (elapsed > 0) await advanceBy(elapsed, true);
+
+
 
     setPhase(timer.phase, timer.secLeft);
     syncButtons();
@@ -1178,6 +1194,8 @@ function pauseTimer(){
   if(!timer.running) return;
   timer.paused = true;
   timer.lastTs = Date.now();
+  timer.msCarry = 0;
+
   syncButtons();
   saveTimerState();
   renderResumeChip();
@@ -1186,6 +1204,8 @@ function resumeTimer(){
   if(!timer.running) return;
   timer.paused = false;
   timer.lastTs = Date.now();
+  timer.msCarry = 0;
+
   syncButtons();
   saveTimerState();
   renderResumeChip();
@@ -1231,6 +1251,8 @@ async function loadTimerState(){
   timer.roundMax = s.roundMax || 0;
   timer.secLeft  = s.secLeft || 0;
   timer.lastTs   = s.lastTs || Date.now();
+  timer.msCarry = 0;
+
 
   // If it was running and not paused, advance by time away
   if(timer.running && !timer.paused){
@@ -1257,10 +1279,15 @@ async function loadTimerState(){
         return;
       }
       const now = Date.now();
-      const elapsed = Math.floor((now - (timer.lastTs || now))/1000);
-      timer.lastTs = now;
+const deltaMs = now - (timer.lastTs || now);
+let totalMs = deltaMs + (timer.msCarry || 0);
 
-      await advanceBy(elapsed, false);
+const elapsed = Math.floor(totalMs / 1000);
+timer.msCarry = totalMs % 1000;
+timer.lastTs = now;
+
+if (elapsed > 0) await advanceBy(elapsed, true);
+
       setPhase(timer.phase, timer.secLeft);
       syncButtons();
       saveTimerState();
