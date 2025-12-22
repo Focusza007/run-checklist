@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Run Checklist + Interval Timer</title>
+  <title>Run + Strength Checklist (Auto Level) + Interval Timer (Resume Safe)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
   <style>
     :root{
       --bg:#0b0f14;
@@ -34,7 +35,7 @@
       color:var(--text);
       padding: 14px;
     }
-    .wrap{max-width:980px;margin:0 auto;display:grid;gap:12px}
+    .wrap{max-width:1080px;margin:0 auto;display:grid;gap:12px}
     .top{
       display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;
       padding:12px 12px;border:1px solid var(--line);border-radius: var(--radius);
@@ -42,40 +43,52 @@
     }
     .title{display:flex;flex-direction:column;gap:2px}
     .title h1{margin:0;font-size:18px;line-height:1.2}
-    .title .sub{color:var(--muted);font-size:13px}
+    .title .sub{color:var(--muted);font-size:13px;line-height:1.35}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
     .btn{
       appearance:none;border:1px solid var(--line);background: rgba(255,255,255,.04);
-      color:var(--text);padding:10px 12px;border-radius:14px;font-weight:700;cursor:pointer;
+      color:var(--text);padding:10px 12px;border-radius:14px;font-weight:800;cursor:pointer;
       transition:.15s ease;
     }
     .btn:active{transform:scale(.98)}
     .btn.primary{border-color:rgba(126,224,176,.35);background: rgba(126,224,176,.10)}
+    .btn.blue{border-color:rgba(139,183,255,.35);background: rgba(139,183,255,.10)}
     .btn.danger{border-color:rgba(255,122,122,.35);background: rgba(255,122,122,.10)}
+    .btn.ghost{background: transparent}
+    .chip{
+      font-size:12px;color:var(--muted);
+      border:1px solid var(--line);padding:6px 10px;border-radius:999px;
+      background: rgba(0,0,0,.18);
+      white-space:nowrap;
+    }
+    .chip b{color:var(--text)}
     .grid{display:grid;gap:12px;grid-template-columns: 1fr}
-    @media(min-width:920px){ .grid{grid-template-columns: 1fr 1fr} }
+    @media(min-width:980px){ .grid{grid-template-columns: 1.1fr .9fr} }
     .card{
       border:1px solid var(--line);border-radius: var(--radius);
       background: rgba(255,255,255,.03);box-shadow: var(--shadow);overflow:hidden;
     }
     .head{
       padding:12px 12px;border-bottom:1px solid var(--line);
-      display:flex;align-items:center;justify-content:space-between;gap:8px;
+      display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
       background: rgba(0,0,0,.12);
     }
     .head h2{margin:0;font-size:14px}
-    .badge{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
     .content{padding:12px}
-    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .kpis{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+    @media(max-width:520px){ .kpis{grid-template-columns:1fr} }
     .kpi{
-      flex:1 1 180px;
       border:1px solid var(--soft);border-radius: 16px;
       background: rgba(255,255,255,.02);
       padding:10px 12px;
     }
     .kpi .label{color:var(--muted);font-size:12px}
-    .kpi .value{font-size:20px;font-weight:800;margin-top:2px}
-    .kpi .hint{color:var(--muted);font-size:12px;margin-top:4px}
-    .mini{font-size:12px;color:var(--muted)}
+    .kpi .value{font-size:20px;font-weight:900;margin-top:2px}
+    .kpi .hint{color:var(--muted);font-size:12px;margin-top:4px;line-height:1.35}
+    .divider{height:1px;background:var(--line);margin:12px 0}
+    .note{color:var(--muted);font-size:12px;line-height:1.4}
+    .ok{color:rgba(126,224,176,.95)}
+    .warn{color:rgba(255,206,122,.95)}
     .list{display:grid;gap:10px;margin-top:10px}
     .item{
       display:flex;align-items:flex-start;gap:10px;
@@ -86,10 +99,10 @@
       width:22px;height:22px;accent-color: var(--accent);margin-top:2px;
     }
     .item .txt{flex:1}
-    .item .name{font-weight:800}
+    .item .name{font-weight:900}
     .item .desc{color:var(--muted);font-size:13px;line-height:1.35;margin-top:2px}
     .item .meta{color:var(--muted);font-size:12px;margin-top:6px}
-    .divider{height:1px;background:var(--line);margin:12px 0}
+    .mini{font-size:12px;color:var(--muted)}
     .controls{display:grid;gap:10px}
     .field{
       display:grid;gap:6px;
@@ -97,7 +110,7 @@
       padding:10px 10px;
     }
     label{font-size:12px;color:var(--muted)}
-    input[type="number"]{
+    input[type="number"], input[type="date"]{
       width:100%;
       padding:10px 10px;border-radius:14px;
       border:1px solid var(--line);
@@ -117,84 +130,151 @@
       display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;
     }
     .phase{
-      font-weight:900;font-size:16px;
+      font-weight:950;font-size:14px;
       padding:6px 10px;border-radius:999px;border:1px solid var(--line);
       background: rgba(0,0,0,.18);
     }
     .time{
-      font-size:42px;font-weight:900;letter-spacing:1px;line-height:1;
+      font-size:42px;font-weight:950;letter-spacing:1px;line-height:1;
     }
     .subline{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}
     .actions{display:flex;gap:10px;flex-wrap:wrap}
-    .note{
-      color:var(--muted);font-size:12px;line-height:1.35
+    .pill{
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+      border:1px solid var(--soft); border-radius:16px;
+      background: rgba(255,255,255,.02);
+      padding:10px 10px;
     }
-    .ok{color:rgba(126,224,176,.95)}
-    .warn{color:rgba(255,206,122,.95)}
+    .planCard{
+      border:1px solid rgba(126,224,176,.25);
+      background: linear-gradient(180deg, rgba(126,224,176,.10), rgba(255,255,255,.02));
+      border-radius:18px;
+      padding:12px;
+      display:grid;gap:8px;
+    }
+    .planTitle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .planTitle b{font-size:14px}
+    .planList{margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.4}
+    .smallBtns{display:flex;gap:10px;flex-wrap:wrap}
+    .mutedBox{
+      border:1px solid var(--soft);
+      border-radius: 16px;
+      background: rgba(255,255,255,.02);
+      padding:10px 10px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.45;
+    }
   </style>
 </head>
+
 <body>
   <div class="wrap">
 
     <div class="top">
       <div class="title">
-        <h1>Checklist + Interval Run (มือถือใช้ได้)</h1>
-        <div class="sub">ติ๊กงานรายวัน + ตั้งวิ่งเร็ว/วิ่งช้าเอง • เปลี่ยนช่วง = ดัง 3 วิ + สั่น</div>
+        <h1>Run + Strength (Auto Level) + Timer (ไม่รีเซ็ต)</h1>
+        <div class="sub">
+          เช็คลิสต์มีแค่ <b class="ok">วิ่ง / ขา / ดันพื้น / หลัง+Core</b> •
+          เลเวลอัปอัตโนมัติทุก 3 สัปดาห์ •
+          เผลอสลับแอป/ออกหน้า → <b class="ok">กลับมาแล้วต่อได้</b>
+        </div>
       </div>
+
       <div class="row">
+        <span class="chip" id="dateBadge"></span>
+        <span class="chip">เลเวล: <b id="levelBadge">1</b> • สัปดาห์ที่: <b id="weekBadge">1</b></span>
         <button class="btn" id="todayResetBtn">รีเซ็ต “วันนี้”</button>
         <button class="btn danger" id="allResetBtn">ล้างทั้งหมด</button>
       </div>
     </div>
 
     <div class="grid">
-      <!-- Checklist -->
+      <!-- LEFT: Checklist + Today Plan -->
       <section class="card">
         <div class="head">
-          <h2>เช็คลิสต์ “วันนี้”</h2>
-          <span class="badge" id="dateBadge"></span>
+          <h2>วันนี้ทำอะไร (ติ๊กอย่างเดียว ไม่ต้องจำเอง)</h2>
+          <span class="chip" id="focusChip"></span>
         </div>
         <div class="content">
-          <div class="row">
+
+          <div class="kpis">
             <div class="kpi">
               <div class="label">ทำครบวันนี้</div>
-              <div class="value"><span id="doneToday">0</span>/5</div>
-              <div class="hint">เป้า: ทำให้ได้ ≥ 5 วัน/สัปดาห์</div>
+              <div class="value"><span id="doneToday">0</span>/<span id="needToday">0</span></div>
+              <div class="hint">เป้า: สัปดาห์ละ <b class="ok">5 วัน</b> (วันไหนเบา ๆ ก็ทำ “รวมสั้น”)</div>
             </div>
             <div class="kpi">
-              <div class="label">ทำครบทั้งหมด (สะสม)</div>
+              <div class="label">วัน “ครบตามแผน” สะสม</div>
               <div class="value"><span id="totalDone">0</span> วัน</div>
-              <div class="hint">เก็บในเครื่องอัตโนมัติ</div>
+              <div class="hint">เก็บในเครื่องอัตโนมัติ (เปลี่ยนมือถือ/ล้างข้อมูล = หาย)</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div id="warmupBox"></div>
+
+          <div class="planCard">
+            <div class="planTitle">
+              <b>แผนวันนี้ (ระบบเลือกให้ตามวัน + เลเวล)</b>
+              <span class="chip">กด “ตั้ง Timer ตามเลเวล” ได้เลย</span>
+            </div>
+            <ul class="planList" id="planList"></ul>
+            <div class="smallBtns">
+              <button class="btn blue" id="applyLevelPresetBtn">ตั้ง Timer ตามเลเวล</button>
+              <button class="btn ghost" id="markPlanBtn">ติ๊กตามแผนวันนี้</button>
             </div>
           </div>
 
           <div class="list" id="checklist"></div>
 
           <div class="divider"></div>
-          <div class="note">
-            ทิป: ถ้าอยากให้คะแนน InBody ขึ้นไว → <span class="ok">งดน้ำหวาน</span> + <span class="ok">เดินหลังอาหาร 10 นาที</span> คือคุ้มสุด
+          <div class="mutedBox">
+            <b>ทริค InBody (อิงคะแนนของคุณ):</b><br>
+            • ขาแข็งอยู่แล้ว → เรา “รักษา” ด้วย Squat/Wall sit แบบสั้น<br>
+            • บนลำตัวตามขามานิด → เน้น <b class="ok">ดันพื้น + หลัง (Row) + Core</b> เพื่อบาลานซ์<br>
+            • วิ่งแบบ Interval เบา ๆ ช่วยลดไขมันโดยไม่กินกล้าม
           </div>
+
         </div>
       </section>
 
-      <!-- Interval Timer -->
+      <!-- RIGHT: Level + Timer -->
       <section class="card">
         <div class="head">
-          <h2>โหมดวิ่งสลับ (Interval)</h2>
-          <span class="badge">ปรับเวลาเองได้</span>
+          <h2>Interval Timer (ดัง 3 บี๊บ + สั่น) • ออกหน้าแล้วไม่เริ่มใหม่</h2>
+          <span class="chip" id="resumeChip"></span>
         </div>
+
         <div class="content">
           <div class="controls">
+
+            <div class="pill">
+              <div style="flex:1 1 220px">
+                <div class="mini">เริ่มนับเลเวลจากวันไหน (ไม่ต้องจำเอง)</div>
+                <div class="row" style="margin-top:6px">
+                  <div class="field" style="flex:1 1 190px; padding:10px">
+                    <label>วันเริ่มโปรแกรม</label>
+                    <input type="date" id="programStartDate">
+                  </div>
+                  <button class="btn" id="setStartTodayBtn">เริ่มวันนี้</button>
+                </div>
+              </div>
+              <div style="flex:1 1 240px">
+                <div class="mini">เลเวลอัปอัตโนมัติ: 1–3 สัปดาห์ = L1 • 4–6 = L2 • 7–9 = L3 • 10–12 = L4</div>
+              </div>
+            </div>
+
             <div class="row">
-              <div class="field" style="flex:1 1 160px;">
+              <div class="field" style="flex:1 1 140px;">
                 <label>วิ่งเร็ว (นาที)</label>
-                <input type="number" min="1" step="1" id="fastMin" value="1">
+                <input type="number" min="1" step="0.5" id="fastMin" value="1">
               </div>
-              <div class="field" style="flex:1 1 160px;">
+              <div class="field" style="flex:1 1 140px;">
                 <label>วิ่งช้า/เดิน (นาที)</label>
-                <input type="number" min="1" step="1" id="slowMin" value="1">
+                <input type="number" min="0.5" step="0.5" id="slowMin" value="1">
               </div>
-              <div class="field" style="flex:1 1 160px;">
+              <div class="field" style="flex:1 1 140px;">
                 <label>จำนวนรอบ</label>
                 <input type="number" min="1" step="1" id="rounds" value="10">
               </div>
@@ -214,14 +294,17 @@
               </div>
               <div class="subline">
                 <div>รอบ: <b id="roundNow">0</b>/<b id="roundMax">0</b></div>
-                <div>รวมเวลาประมาณ: <b id="totalTime">0</b> นาที</div>
+                <div>รวมเวลา ~ <b id="totalTime">0</b> นาที</div>
                 <div id="supportInfo" class="warn"></div>
               </div>
               <div class="note">
-                สัญญาณเปลี่ยนช่วง: <b>บี๊บ 3 ครั้ง + สั่น</b><br>
-                หมายเหตุ: iPhone มักไม่ยอมให้สั่นในเว็บ และบางเครื่องจะต้องกดปุ่มเริ่มก่อนถึงมีเสียง
+                เปลี่ยนช่วง = <b>บี๊บ 3 ครั้ง + สั่น</b><br>
+                หมายเหตุ: iPhone มักไม่สั่นในเว็บ (ข้อจำกัดระบบ) • Android Chrome ดีสุด
               </div>
             </div>
+
+            <div class="mutedBox" id="levelDetails"></div>
+
           </div>
         </div>
       </section>
@@ -230,71 +313,572 @@
   </div>
 
 <script>
-/* ---------------------------
-   Storage + Helpers
-----------------------------*/
-const STORAGE_KEY = "runChecklist_v1";
+/* ===========================
+   STORAGE KEYS
+=========================== */
+const STORAGE_KEY = "rs_app_state_v2";         // checklist + program start
+const TIMER_KEY   = "rs_timer_state_v2";       // timer persistence
 
+
+
+
+/* ===========================
+   HELPERS
+=========================== */
 function todayKey(){
   const d = new Date();
-  // local date key YYYY-MM-DD
   const yyyy = d.getFullYear();
   const mm = String(d.getMonth()+1).padStart(2,"0");
   const dd = String(d.getDate()).padStart(2,"0");
   return `${yyyy}-${mm}-${dd}`;
-}
-function loadState(){
-  try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if(!raw) return {days:{}, totalDone:0};
-    return JSON.parse(raw);
-  }catch{
-    return {days:{}, totalDone:0};
-  }
-}
-function saveState(st){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
 }
 function fmtMMSS(sec){
   const m = Math.floor(sec/60);
   const s = sec % 60;
   return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
 }
+function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+function safeJSONParse(raw, fallback){
+  try{ return JSON.parse(raw); }catch{ return fallback; }
+}
+function daysBetween(a, b){
+  // a,b are Date
+  const ms = 24*60*60*1000;
+  const da = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+  const db = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+  return Math.floor((db - da)/ms);
+}
 
-/* ---------------------------
-   Checklist
-----------------------------*/
-const ITEMS = [
-  { id:"run",  name:"วิ่ง/เดิน (ตามตาราง)", desc:"เช่น วิ่งเร็ว 1 นาที + เดิน 1 นาที × รอบที่ตั้งไว้" },
-  { id:"legs", name:"เวทขา (ท่าเดียว)", desc:"Squat 40 ครั้ง หรือ Wall Sit 2 นาที" },
-  { id:"walk10", name:"เดินหลังอาหาร 10 นาที", desc:"อย่างน้อย 1 มื้อก็พอ (คุ้มสุด)" },
-  { id:"noSweet", name:"งดน้ำหวาน", desc:"ชาเย็น/ชานม/น้ำอัดลม = ตัดคะแนนแรง" },
-  { id:"protein", name:"โปรตีนเพิ่ม 1 อย่าง", desc:"ไข่ต้ม 2 ฟอง หรือ นม/โยเกิร์ต 1 กล่อง หรือ อกไก่/ปลา" },
+/* ===========================
+   PROGRAM LEVEL LOGIC (12 weeks, auto)
+   - Level 1: weeks 1-3
+   - Level 2: weeks 4-6
+   - Level 3: weeks 7-9
+   - Level 4: weeks 10-12
+=========================== */
+const LEVELS = [
+  {
+    level: 1, weeks: "1–3",
+    run: { fastMin: 1,   slowMin: 1, rounds: 8 },     // เบา ๆ
+    notes: [
+      "วิ่ง: เร็ว 1:00 + ช้า/เดิน 1:00 × 8 รอบ (เริ่มเบาให้ชิน)",
+      "ขา: Squat 30–40 หรือ Wall sit 60–120 วิ",
+      "ดันพื้น: 8–12 × 2–3 เซต (วางเข่าได้)",
+      "หลัง+Core: Row 12×2 + Plank 20–30 วิ ×2"
+    ]
+  },
+  {
+    level: 2, weeks: "4–6",
+    run: { fastMin: 1.5, slowMin: 1, rounds: 10 },
+    notes: [
+      "วิ่ง: เร็ว 1:30 + ช้า 1:00 × 10 รอบ",
+      "ขา: Squat 40–50 หรือ Wall sit 2:00",
+      "ดันพื้น: 10–15 × 3 เซต",
+      "หลัง+Core: Row 12×3 + Plank 30–40 วิ"
+    ]
+  },
+  {
+    level: 3, weeks: "7–9",
+    run: { fastMin: 2, slowMin: 1, rounds: 10 },
+    notes: [
+      "วิ่ง: เร็ว 2:00 + ช้า 1:00 × 10 รอบ",
+      "ขา: Squat 50 (แบ่งเซตได้) + Wall sit 1:00",
+      "ดันพื้น: 15–20 × 3 เซต (ช้าลงนิดให้หนักขึ้น)",
+      "หลัง+Core: Row 15×3 + Side plank เพิ่ม"
+    ]
+  },
+  {
+    level: 4, weeks: "10–12",
+    run: { fastMin: 2.5, slowMin: 1, rounds: 10 },
+    notes: [
+      "วิ่ง: เร็ว 2:30 (หรือ 3:00) + ช้า 1:00 × 10 รอบ",
+      "ขา: Squat + Wall sit (เพิ่มความหน่วง/ถือของได้)",
+      "ดันพื้น: Tempo (ลงช้า 3 วิ) เพื่อเพิ่มแรงต้าน",
+      "หลัง+Core: Row หนักขึ้น + Plank ยาวขึ้น"
+    ]
+  },
 ];
 
-const dateBadge = document.getElementById("dateBadge");
-const checklistEl = document.getElementById("checklist");
-const doneTodayEl = document.getElementById("doneToday");
-const totalDoneEl = document.getElementById("totalDone");
-const todayResetBtn = document.getElementById("todayResetBtn");
-const allResetBtn = document.getElementById("allResetBtn");
+/* ===========================
+   APP STATE (Checklist + program start)
+=========================== */
+let appState = safeJSONParse(localStorage.getItem(STORAGE_KEY), null) || {
+  days: {},
+  totalDone: 0,
+  programStartDate: "" // YYYY-MM-DD
+};
 
-let state = loadState();
 let tKey = todayKey();
 
 function ensureToday(){
-  if(!state.days[tKey]){
-    state.days[tKey] = { checks:{} , completed:false };
-    saveState(state);
+  if(!appState.days[tKey]){
+    appState.days[tKey] = { checks:{}, completed:false };
+    saveAppState();
+  }
+if(!appState.days[tKey].warmup){
+  appState.days[tKey].warmup = {
+    done:false,
+    started:false,
+    running:false,
+    planKey:null,
+    stepIndex:0,
+    secLeft:0,
+    lastTs:null,
+    msCarry: 0,  
+  };
+}
+
+}
+function saveAppState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+}
+
+/* ===========================
+   CHECKLIST ITEMS (ONLY training)
+=========================== */
+const ITEMS = [
+  { id:"run",   name:"🏃 วิ่ง (Interval)", desc:"ตั้ง Timer แล้วทำตามรอบ (ระบบจำให้)"},
+  { id:"legs",  name:"🦵 เวทขา", desc:"Squat หรือ Wall sit (สั้นแต่คุ้ม)"},
+  { id:"push",  name:"🤜 ดันพื้น", desc:"อก/ไหล่/แขน (วางเข่าได้)"},
+  { id:"backcore", name:"🧍 หลัง + Core", desc:"Row + Plank (บาลานซ์บนลำตัว)"},
+];
+const WARMUP_PLANS = {
+  A: { // วิ่ง + ขา
+    title: "🔥 วอร์มก่อนวิ่ง (4:00)",
+    steps: [
+      { name: "เดินเร็ว / Jog เบา", sec: 90 },     // 1:30
+      { name: "แกว่งขา หน้า–หลัง (สลับ)", sec: 60 }, // 1:00
+      { name: "หมุนข้อเท้า + เขย่งน่อง", sec: 90 }  // 1:30
+    ]
+  },
+  B: { // ดัน + หลัง/Core
+    title: "🔥 วอร์มบนลำตัว (3:00)",
+    steps: [
+      { name: "หมุนไหล่ + หมุนแขน", sec: 60 },     // 1:00
+      { name: "Arm swing / เปิดอก", sec: 60 },      // 1:00
+      { name: "Push-up เบา ๆ / วางเข่า", sec: 60 }  // 1:00
+    ]
+  },
+  C: { // วิ่ง + หลัง/Core
+    title: "🔥 วอร์มก่อนวิ่ง+หลัง (4:00)",
+    steps: [
+      { name: "เดินเร็ว / Jog เบา", sec: 90 },  // 1:30
+      { name: "แกว่งแขน หน้า–หลัง", sec: 60 },  // 1:00
+      { name: "Cat–Cow ช้า ๆ", sec: 90 }         // 1:30
+    ]
+  }
+};
+let warmTickId = null;
+
+function warmKeyFromFocus(){
+  const label = getTodayFocus().label;
+  if(label.startsWith("A")) return "A";
+  if(label.startsWith("B")) return "B";
+  if(label.startsWith("C")) return "C";
+  return null;
+}
+
+function warmStopTick(){
+  if(warmTickId) clearInterval(warmTickId);
+  warmTickId = null;
+}
+
+function warmCueStep(){
+  beepOnce(100, 880);
+  if(navigator.vibrate) navigator.vibrate([80]);
+}
+async function warmCueDone(){
+  await cueChange(); // 3 บี๊บ + สั่น
+}
+
+function warmAdvanceBy(elapsedSec, doCue){
+  elapsedSec = Math.max(0, Math.floor(elapsedSec));
+  const day = appState.days[tKey];
+  if(!day?.warmup) return;
+
+  const st = day.warmup;
+  const key = st.planKey;
+  if(!st.running || st.done || !key) return;
+
+  const plan = WARMUP_PLANS[key];
+  if(!plan) return;
+
+  while(elapsedSec > 0 && st.running && !st.done){
+    if(elapsedSec < st.secLeft){
+      st.secLeft -= elapsedSec;
+      elapsedSec = 0;
+      break;
+    } else {
+      elapsedSec -= st.secLeft;
+      st.secLeft = 0;
+
+      st.stepIndex += 1;
+
+      if(st.stepIndex >= plan.steps.length){
+        st.done = true;
+        st.running = false;
+        st.lastTs = null;
+        warmStopTick();
+        saveAppState();
+        if(doCue) warmCueDone();
+        renderWarmup();
+        return;
+      } else {
+        st.secLeft = plan.steps[st.stepIndex].sec;
+        if(doCue) warmCueStep();
+      }
+    }
   }
 }
+
+function warmStart(){
+  const key = warmKeyFromFocus();
+  if(!key) return;
+
+  ensureToday();
+  const st = appState.days[tKey].warmup;
+  const plan = WARMUP_PLANS[key];
+
+  st.planKey = key;
+  st.done = false;
+  st.running = true;
+  st.stepIndex = 0;
+  st.secLeft = plan.steps[0].sec;
+  st.lastTs = Date.now();
+  st.msCarry = 0;
+  st.started = true; // ✅ เพิ่ม
+
+  saveAppState();
+  renderWarmup();
+  warmCueStep();
+
+  warmStopTick();
+  warmTickId = setInterval(()=>{
+    if(!st.running || st.done) return;
+    const now = Date.now();
+const deltaMs = now - (st.lastTs || now);
+let totalMs = deltaMs + (st.msCarry || 0);
+
+const elapsed = Math.floor(totalMs / 1000);
+st.msCarry = totalMs % 1000;
+st.lastTs = now;
+
+if (elapsed > 0) warmAdvanceBy(elapsed, true);
+
+    saveAppState();
+    renderWarmup();
+  }, 1000);
+}
+
+function warmPause(){
+  ensureToday();
+  const st = appState.days[tKey].warmup;
+  st.running = false;
+  st.lastTs = null;
+  warmStopTick();
+  saveAppState();
+  renderWarmup();
+}
+
+function warmResume(){
+  ensureToday();
+  const st = appState.days[tKey].warmup;
+  if(!st.started) return; 
+  if(st.done || !st.planKey) return;
+
+  st.running = true;
+  st.lastTs = Date.now();
+  st.msCarry = 0;
+  saveAppState();
+  renderWarmup();
+
+  warmStopTick();
+  warmTickId = setInterval(()=>{
+    if(!st.running || st.done) return;
+    const now = Date.now();
+    const elapsed = Math.floor((now - (st.lastTs || now))/1000);
+    st.lastTs = now;
+
+    warmAdvanceBy(elapsed, true);
+    saveAppState();
+    renderWarmup();
+  }, 1000);
+}
+
+function warmDone(){
+  ensureToday();
+  const st = appState.days[tKey].warmup;
+  st.done = true;
+  st.running = false;
+  st.lastTs = null;
+  warmStopTick();
+  saveAppState();
+  renderWarmup();
+}
+
+async function warmOnVisible(){
+  ensureToday();
+  const st = appState.days[tKey].warmup;
+  if(!st.running || st.done || !st.lastTs) return;
+
+  const now = Date.now();
+  st.msCarry = 0;
+  const elapsedAway = Math.floor((now - st.lastTs)/1000);
+  st.lastTs = now;
+  warmAdvanceBy(elapsedAway, false);
+  saveAppState();
+  renderWarmup();
+}
+
+function renderWarmup(){
+  const box = document.getElementById("warmupBox");
+  const key = warmKeyFromFocus();
+  if(!key){ box.innerHTML = ""; return; }
+
+  ensureToday();
+  const st = appState.days[tKey].warmup;
+  const plan = WARMUP_PLANS[key];
+
+  if(st.done){ box.innerHTML = ""; return; }
+
+  // init ครั้งแรกของวัน
+  if(!st.planKey){
+    st.planKey = key;
+    st.stepIndex = 0;
+    st.secLeft = plan.steps[0].sec;
+    st.running = false;
+    st.lastTs = null;
+    saveAppState();
+  }
+
+  // ถ้าแผนวันนั้นเปลี่ยน (ข้ามวัน) รีเซ็ตให้ตรงแผนใหม่
+  if(st.planKey !== key){
+    st.planKey = key;
+    st.stepIndex = 0;
+    st.secLeft = plan.steps[0].sec;
+    st.running = false;
+    st.lastTs = null;
+    st.started = false; // ✅ แนะนำเพิ่ม
+    saveAppState();
+  }
+
+  const idx = st.stepIndex;
+  const stepName = plan.steps[idx]?.name || "พร้อม";
+  const stepMax = plan.steps.length;
+
+  box.innerHTML = `
+    <div class="mutedBox" style="padding:10px 10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <b>${plan.title}</b>
+        <span class="chip">สเต็ป <b>${idx+1}</b>/<b>${stepMax}</b></span>
+      </div>
+
+      <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div style="font-weight:900;">▶ ${stepName}</div>
+        <div style="font-weight:950;font-size:18px;">${fmtMMSS(st.secLeft)}</div>
+      </div>
+
+      <div class="mini" style="margin-top:6px;opacity:.9">
+        ${plan.steps.map((s,i)=> {
+          const mark = (i < idx) ? "✅" : (i === idx ? "⏳" : "▫️");
+          return `${mark} ${s.name} (${fmtMMSS(s.sec)})`;
+        }).join("<br>")}
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <button class="btn primary" id="warmStartBtn">${st.running ? "กำลังวอร์ม..." : "เริ่มวอร์ม"}</button>
+        <button class="btn" id="warmPauseBtn" ${st.running ? "" : "disabled"}>พัก</button>
+        <button class="btn" id="warmResumeBtn" ${(!st.running && st.started && !st.done) ? "" : "disabled"}>ต่อ</button>
+        <button class="btn ghost" id="warmDoneBtn">เสร็จแล้ว</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("warmStartBtn").onclick = ()=>{
+    ensureAudio(); // ขอสิทธิ์เสียง/สั่นจากการกด
+    if(st.running) return;
+    warmStart();
+  };
+  document.getElementById("warmPauseBtn").onclick = warmPause;
+  document.getElementById("warmResumeBtn").onclick = ()=>{
+    ensureAudio();
+    warmResume();
+  };
+  document.getElementById("warmDoneBtn").onclick = warmDone;
+}
+
+
+/* ===========================
+   TODAY PLAN (auto)
+   Pattern (easy to follow, no need remember):
+   - Mon: Run + Legs
+   - Tue: Push + Back/Core
+   - Wed: Rest / Short
+   - Thu: Run + Back/Core
+   - Fri: Run + Legs
+   - Sat: Short (all light)
+   - Sun: Rest
+=========================== */
+function getTodayFocus(){
+  const d = new Date();
+  const day = d.getDay(); // 0 Sun ... 6 Sat
+  // Return object: label + tasks + suggested checklist ids
+  if(day === 1) return {label:"A: วิ่ง + ขา", ids:["run","legs"], tasks:[
+    "วิ่ง Interval ตามเลเวล (กด “ตั้ง Timer ตามเลเวล”)",
+    "เวทขา: Squat/Wall sit ตามเลเวล"
+  ]};
+  if(day === 2) return {label:"B: ดัน + หลัง/Core", ids:["push","backcore"], tasks:[
+    "ดันพื้นตามเลเวล (แบ่งเป็นเซตได้)",
+    "Row + Plank ตามเลเวล"
+  ]};
+  if(day === 3) return {label:"พัก / รวมสั้น", ids:[], tasks:[
+    "พักได้เลย หรือทำ “รวมสั้น” 10 นาที (ถ้าขี้เกียจ)"
+  ]};
+  if(day === 4) return {label:"C: วิ่ง + หลัง/Core", ids:["run","backcore"], tasks:[
+    "วิ่ง Interval ตามเลเวล",
+    "Row + Plank ตามเลเวล"
+  ]};
+  if(day === 5) return {label:"A: วิ่ง + ขา", ids:["run","legs"], tasks:[
+    "วิ่ง Interval ตามเลเวล",
+    "เวทขา: Squat/Wall sit ตามเลเวล"
+  ]};
+  if(day === 6) return {label:"รวมสั้น (เบา ๆ)", ids:["legs","push","backcore"], tasks:[
+    "Squat 20–30 หรือ Wall sit 60 วิ",
+    "ดันพื้น 8–12 × 2",
+    "Plank 20–30 วิ × 2 (ถ้ามีแรง)"
+  ]};
+  return {label:"พัก", ids:[], tasks:[
+    "พักจริง ๆ ให้ร่างกายฟื้น"
+  ]};
+}
+
+/* ===========================
+   LEVEL COMPUTATION
+=========================== */
+function getProgramStartDate(){
+  if(appState.programStartDate) return appState.programStartDate;
+  // default: today (but don't auto-write until user presses)
+  return "";
+}
+function computeWeekAndLevel(){
+  const startStr = getProgramStartDate();
+  if(!startStr){
+    return {week:1, level:1, levelObj: LEVELS[0], startSet:false};
+  }
+  const start = new Date(startStr + "T00:00:00");
+  const now = new Date();
+  const diffDays = daysBetween(start, now);
+  const week = Math.max(1, Math.floor(diffDays / 7) + 1);
+  const level = clamp(Math.floor((week-1)/3)+1, 1, 4);
+  const levelObj = LEVELS[level-1];
+  return {week, level, levelObj, startSet:true};
+}
+
+/* ===========================
+   UI HOOKS
+=========================== */
+const dateBadge = document.getElementById("dateBadge");
+const doneTodayEl = document.getElementById("doneToday");
+const totalDoneEl = document.getElementById("totalDone");
+const checklistEl = document.getElementById("checklist");
+const todayResetBtn = document.getElementById("todayResetBtn");
+const allResetBtn = document.getElementById("allResetBtn");
+const focusChip = document.getElementById("focusChip");
+const planList = document.getElementById("planList");
+const applyLevelPresetBtn = document.getElementById("applyLevelPresetBtn");
+const markPlanBtn = document.getElementById("markPlanBtn");
+
+const programStartDateEl = document.getElementById("programStartDate");
+const setStartTodayBtn = document.getElementById("setStartTodayBtn");
+const levelBadge = document.getElementById("levelBadge");
+const weekBadge = document.getElementById("weekBadge");
+const levelDetails = document.getElementById("levelDetails");
+
+/* ===========================
+   CHECKLIST LOGIC
+=========================== */
+function countCheckedToday(){
+  const checks = appState.days[tKey].checks;
+  let c = 0;
+  for(const it of ITEMS){
+    if(checks[it.id]) c++;
+  }
+  return c;
+}
+function recalcDayCompletion(){
+  const focus = getTodayFocus();
+  const required = focus.ids || [];
+  const checks = appState.days[tKey].checks;
+
+  // ✅ ทำครบตามแผนของวันนั้น (ถ้าวันพัก required = [] ถือว่าจบวันได้ แต่เราจะไม่นับสะสมอัตโนมัติ)
+  const isComplete = required.length > 0 && required.every(id => !!checks[id]);
+
+  if(isComplete && !appState.days[tKey].completed){
+    appState.days[tKey].completed = true;
+    appState.totalDone = (appState.totalDone || 0) + 1;
+  }
+  if(!isComplete && appState.days[tKey].completed){
+    appState.days[tKey].completed = false;
+    appState.totalDone = Math.max(0, (appState.totalDone || 0) - 1);
+  }
+
+  saveAppState();
+}
+
+function renderStats(){
+  const focus = getTodayFocus();
+  const required = focus.ids || [];
+  const checks = appState.days[tKey].checks;
+
+  // นับว่าทำ required ไปกี่ข้อ
+  let doneReq = 0;
+  for(const id of required){
+    if(checks[id]) doneReq++;
+  }
+
+  // ถ้าวันพัก required=0 ให้โชว์ 0/0
+  doneTodayEl.textContent = required.length ? doneReq : 0;
+
+  // เปลี่ยนตัวส่วน /4 ในหน้าเว็บด้วย (ถ้าอยากให้ชัวร์ เดี๋ยวเพิ่มให้ด้านล่าง)
+  // totalDone เหมือนเดิม
+  totalDoneEl.textContent = appState.totalDone || 0;
+
+  // อัปเดตข้อความ "x/4" ที่คุณเห็น (วิธีง่าย: เปลี่ยนใน HTML เป็น /<span id="needToday">4</span>)
+  document.getElementById("needToday").textContent = (getTodayFocus().ids || []).length;
+
+}
+
 function renderChecklist(){
   ensureToday();
   dateBadge.textContent = `วันนี้: ${tKey}`;
 
+  const focus = getTodayFocus();
+  const showIds = focus.ids || []; // ✅ แผนวันนี้เท่านั้น
+
   checklistEl.innerHTML = "";
-  for(const it of ITEMS){
-    const checked = !!state.days[tKey].checks[it.id];
+
+  // ถ้าวันพัก (ไม่มีอะไรต้องติ๊ก)
+  if(showIds.length === 0){
+    checklistEl.innerHTML = `
+      <div class="mutedBox">
+        วันนี้เป็น <b>วันพัก</b> ✅<br>
+        ไม่ต้องติ๊กอะไร ระบบจะไม่บังคับสะสมวัน<br>
+        ถ้าอยากทำเบา ๆ ให้ไปกด “รวมสั้น” ในวันเสาร์ หรือทำเอง 5–10 นาที
+      </div>
+    `;
+    recalcDayCompletion();
+    renderStats();
+    return;
+  }
+
+  // ทำ map ให้หา item เร็ว
+  const map = Object.fromEntries(ITEMS.map(it => [it.id, it]));
+
+  for(const id of showIds){
+    const it = map[id];
+    if(!it) continue;
+
+    const checked = !!appState.days[tKey].checks[it.id];
 
     const row = document.createElement("div");
     row.className = "item";
@@ -303,14 +887,15 @@ function renderChecklist(){
       <div class="txt">
         <div class="name">${it.name}</div>
         <div class="desc">${it.desc}</div>
-        <div class="meta">ติ๊กไว้ ระบบจะจำอัตโนมัติ</div>
+        <div class="meta">ติ๊กไว้ ระบบจำให้ • ปิดหน้า/สลับแอปไม่หาย</div>
       </div>
     `;
+
     const cb = row.querySelector("input");
     cb.addEventListener("change", ()=>{
-      state.days[tKey].checks[it.id] = cb.checked;
+      appState.days[tKey].checks[it.id] = cb.checked;
       recalcDayCompletion();
-      saveState(state);
+      saveAppState();
       renderStats();
     });
 
@@ -321,64 +906,54 @@ function renderChecklist(){
   renderStats();
 }
 
-function countCheckedToday(){
-  const checks = state.days[tKey].checks;
-  let c = 0;
-  for(const it of ITEMS){
-    if(checks[it.id]) c++;
-  }
-  return c;
-}
-
-function recalcDayCompletion(){
-  const done = countCheckedToday();
-  const isComplete = done === ITEMS.length;
-
-  // ถ้าวันนี้เพิ่งครบ 5/5 ครั้งแรก -> เพิ่ม totalDone
-  if(isComplete && !state.days[tKey].completed){
-    state.days[tKey].completed = true;
-    state.totalDone = (state.totalDone || 0) + 1;
-  }
-  // ถ้าก่อนหน้านี้เคยครบแล้ว แต่ผู้ใช้เอาติ๊กออก -> ลด totalDone
-  if(!isComplete && state.days[tKey].completed){
-    state.days[tKey].completed = false;
-    state.totalDone = Math.max(0, (state.totalDone || 0) - 1);
-  }
-  saveState(state);
-}
-
-function renderStats(){
-  const done = countCheckedToday();
-  doneTodayEl.textContent = done;
-  totalDoneEl.textContent = state.totalDone || 0;
-}
 
 todayResetBtn.addEventListener("click", ()=>{
   ensureToday();
-  state.days[tKey] = { checks:{}, completed:false };
-  saveState(state);
-  renderChecklist();
+
+  // ✅ หยุดวอร์มถ้ากำลังวิ่งอยู่
+  warmStopTick();
+  if(appState.days[tKey]?.warmup){
+    appState.days[tKey].warmup.running = false;
+    appState.days[tKey].warmup.lastTs = null;
+  }
+
+  if(appState.days[tKey].completed){
+    appState.totalDone = Math.max(0, (appState.totalDone || 0) - 1);
+  }
+
+  appState.days[tKey] = { checks:{}, completed:false };
+  saveAppState();
+  ensureToday();
+  renderAll();
 });
+
 
 allResetBtn.addEventListener("click", ()=>{
-  if(!confirm("ล้างข้อมูลทั้งหมด? (เช็คลิสต์สะสมจะหาย)")) return;
+  if(!confirm("ล้างข้อมูลทั้งหมด? (เช็คลิสต์สะสม + วันเริ่มโปรแกรม + Timer state จะหาย)")) return;
+
+  warmStopTick(); // ✅ เพิ่ม
   localStorage.removeItem(STORAGE_KEY);
-  state = loadState();
-  renderChecklist();
+  localStorage.removeItem(TIMER_KEY);
+  appState = {days:{}, totalDone:0, programStartDate:""};
+  tKey = todayKey();
+  stopTimer(true);
+  renderAll();
 });
 
-/* เปลี่ยนวันอัตโนมัติถ้าค้างข้ามคืน */
+
 setInterval(()=>{
   const nowKey = todayKey();
   if(nowKey !== tKey){
+    warmStopTick();   // ✅ เพิ่ม
     tKey = nowKey;
-    renderChecklist();
+    renderAll();
   }
 }, 5000);
 
-/* ---------------------------
-   Interval Timer (Beep + Vibration)
-----------------------------*/
+
+/* ===========================
+   TIMER (Resume-safe)
+=========================== */
 const fastMinEl = document.getElementById("fastMin");
 const slowMinEl = document.getElementById("slowMin");
 const roundsEl  = document.getElementById("rounds");
@@ -394,27 +969,8 @@ const roundNowEl= document.getElementById("roundNow");
 const roundMaxEl= document.getElementById("roundMax");
 const totalTimeEl= document.getElementById("totalTime");
 const supportInfo= document.getElementById("supportInfo");
+const resumeChip = document.getElementById("resumeChip");
 
-let timer = {
-  running:false,
-  paused:false,
-  phase:"ready", // fast | slow | ready | done
-  roundNow:0,
-  roundMax:0,
-  secLeft:0,
-  tickId:null
-};
-
-function updateTotalTime(){
-  const fast = Number(fastMinEl.value || 1);
-  const slow = Number(slowMinEl.value || 1);
-  const r = Number(roundsEl.value || 1);
-  totalTimeEl.textContent = (fast+slow)*r;
-}
-[fastMinEl, slowMinEl, roundsEl].forEach(el=>el.addEventListener("input", updateTotalTime));
-updateTotalTime();
-
-/* Web Audio beep (ต้องกดปุ่มเริ่มก่อน) */
 let audioCtx = null;
 function ensureAudio(){
   if(!audioCtx){
@@ -422,7 +978,7 @@ function ensureAudio(){
   }
   if(audioCtx.state === "suspended") audioCtx.resume();
 }
-function beepOnce(durationMs=120, freq=880){
+function beepOnce(durationMs=110, freq=880){
   if(!audioCtx) return;
   const o = audioCtx.createOscillator();
   const g = audioCtx.createGain();
@@ -434,22 +990,38 @@ function beepOnce(durationMs=120, freq=880){
   setTimeout(()=>{ o.stop(); }, durationMs);
 }
 async function cueChange(){
-  // 3 บี๊บ + สั่นเป็นแพทเทิร์น
-  // บี๊บ 3 ครั้ง
+  // 3 beeps + vibrate pattern
   beepOnce(110, 880);
   setTimeout(()=>beepOnce(110, 880), 180);
   setTimeout(()=>beepOnce(110, 880), 360);
 
-  // สั่น (ถ้ารองรับ)
   if(navigator.vibrate){
-    // สั่น-พัก-สั่น-พัก-สั่น
     navigator.vibrate([120, 80, 120, 80, 120]);
   }
 }
 
+let timer = {
+  running:false,
+  paused:false,
+  phase:"ready",     // fast | slow | ready | done
+  roundNow:0,
+  roundMax:0,
+  secLeft:0,
+  tickId:null,
+  lastTs:null,       // for resume-safe
+};
+
+function updateTotalTime(){
+  const fast = Number(fastMinEl.value || 1);
+  const slow = Number(slowMinEl.value || 1);
+  const r = Number(roundsEl.value || 1);
+  totalTimeEl.textContent = Math.round((fast+slow)*r);
+}
+[fastMinEl, slowMinEl, roundsEl].forEach(el=>el.addEventListener("input", updateTotalTime));
+
 function setPhase(phase, sec){
   timer.phase = phase;
-  timer.secLeft = sec;
+  timer.secLeft = Math.max(0, Math.floor(sec));
 
   if(phase === "fast") phaseLabel.textContent = "วิ่งเร็ว";
   else if(phase === "slow") phaseLabel.textContent = "วิ่งช้า/เดิน";
@@ -461,117 +1033,395 @@ function setPhase(phase, sec){
   roundMaxEl.textContent = timer.roundMax;
 }
 
-function stopTimer(){
-  timer.running = false;
-  timer.paused = false;
+/* Save/Load timer state */
+function saveTimerState(){
+  const payload = {
+    running: timer.running,
+    paused: timer.paused,
+    phase: timer.phase,
+    roundNow: timer.roundNow,
+    roundMax: timer.roundMax,
+    secLeft: timer.secLeft,
+    fastMin: Number(fastMinEl.value || 1),
+    slowMin: Number(slowMinEl.value || 1),
+    rounds: Number(roundsEl.value || 1),
+    lastTs: timer.lastTs,
+  };
+  localStorage.setItem(TIMER_KEY, JSON.stringify(payload));
+}
+function clearTimerState(){
+  localStorage.removeItem(TIMER_KEY);
+}
+
+/* Advance timer by elapsed seconds (for resume-safe) */
+async function advanceBy(elapsedSec, doCue=false){
+  elapsedSec = Math.max(0, Math.floor(elapsedSec));
+  if(!timer.running || timer.paused) return;
+
+  const fastSec = Math.round(Number(fastMinEl.value || 1) * 60);
+  const slowSec = Math.round(Number(slowMinEl.value || 1) * 60);
+
+  while(elapsedSec > 0 && timer.running && !timer.paused){
+    if(elapsedSec < timer.secLeft){
+      timer.secLeft -= elapsedSec;
+      elapsedSec = 0;
+      break;
+    } else {
+      elapsedSec -= timer.secLeft;
+      timer.secLeft = 0;
+
+      // Transition
+      if(timer.phase === "fast"){
+        timer.phase = "slow";
+        timer.secLeft = slowSec;
+        if(doCue) await cueChange();
+      } else if(timer.phase === "slow"){
+        if(timer.roundNow >= timer.roundMax){
+          timer.phase = "done";
+          timer.running = false;
+          timer.paused = false;
+          timer.secLeft = 0;
+          if(doCue) await cueChange();
+          // auto-check run when finished
+          autoCheck("run", true);
+          break;
+        } else {
+          timer.roundNow += 1;
+          timer.phase = "fast";
+          timer.secLeft = fastSec;
+          if(doCue) await cueChange();
+        }
+      } else {
+        // ready/done
+        break;
+      }
+    }
+  }
+}
+
+/* UI enable/disable */
+function syncButtons(){
+  startBtn.disabled  = timer.running;
+  pauseBtn.disabled  = !timer.running || timer.paused;
+  resumeBtn.disabled = !timer.running || !timer.paused;
+  stopBtn.disabled   = !timer.running && timer.phase === "ready";
+}
+
+/* Stop timer */
+function stopTimer(silent=false){
   if(timer.tickId) clearInterval(timer.tickId);
   timer.tickId = null;
 
+  timer.running = false;
+  timer.paused = false;
+  timer.phase = "ready";
+  timer.roundNow = 0;
+  timer.roundMax = 0;
+  timer.secLeft = 0;
+  timer.lastTs = null;
+
   setPhase("ready", 0);
-  startBtn.disabled = false;
-  pauseBtn.disabled = true;
-  resumeBtn.disabled = true;
-  stopBtn.disabled = true;
+  syncButtons();
+  if(!silent) clearTimerState();
+  renderResumeChip();
 }
 
-function startTimer(){
-  const fastM = Math.max(1, Number(fastMinEl.value || 1));
-  const slowM = Math.max(1, Number(slowMinEl.value || 1));
+/* Start timer */
+async function startTimer(){
+  const fastM = Math.max(0.5, Number(fastMinEl.value || 1));
+  const slowM = Math.max(0.5, Number(slowMinEl.value || 1));
   const rounds = Math.max(1, Number(roundsEl.value || 1));
 
   timer.running = true;
   timer.paused = false;
   timer.roundNow = 1;
   timer.roundMax = rounds;
+  timer.lastTs = Date.now();
 
-  startBtn.disabled = true;
-  pauseBtn.disabled = false;
-  resumeBtn.disabled = true;
-  stopBtn.disabled = false;
+  setPhase("fast", Math.round(fastM*60));
+  syncButtons();
 
-  // เริ่มที่ "วิ่งเร็ว"
-  setPhase("fast", fastM * 60);
-  cueChange(); // เริ่มก็ให้คิว 1 ครั้ง
+  // cue at start
+  await cueChange();
+
+  saveTimerState();
+  renderResumeChip();
 
   timer.tickId = setInterval(async ()=>{
-    if(!timer.running || timer.paused) return;
+    if(!timer.running) return;
+    if(timer.paused) {
+      timer.lastTs = Date.now();
+      saveTimerState();
+      return;
+    }
 
-    timer.secLeft -= 1;
-    if(timer.secLeft < 0) timer.secLeft = 0;
-    timeLeftEl.textContent = fmtMMSS(timer.secLeft);
+    const now = Date.now();
+    const elapsed = Math.floor((now - (timer.lastTs || now))/1000);
+    timer.lastTs = now;
 
-    if(timer.secLeft === 0){
-      // เปลี่ยนช่วง
-      const fastSec = fastM * 60;
-      const slowSec = slowM * 60;
+    // Advance by elapsed (usually 1s, but if tab sleeps it could be more)
+    await advanceBy(elapsed, false);
 
-      if(timer.phase === "fast"){
-        setPhase("slow", slowSec);
-        await cueChange();
-      }else if(timer.phase === "slow"){
-        // จบรอบ
-        if(timer.roundNow >= timer.roundMax){
-          setPhase("done", 0);
-          await cueChange();
-          stopTimer();
-          // ติ๊ก checklist "วิ่ง/เดิน" ให้อัตโนมัติ (ถ้าต้องการ)
-          autoCheckRun();
-        }else{
-          timer.roundNow += 1;
-          setPhase("fast", fastSec);
-          await cueChange();
-        }
-      }
+    setPhase(timer.phase, timer.secLeft);
+    syncButtons();
+    saveTimerState();
+
+    // if finished
+    if(!timer.running && timer.phase === "done"){
+      stopTimer(false);
     }
   }, 1000);
 }
 
-function autoCheckRun(){
-  // ถ้าวันนี้ยังไม่ติ๊ก "วิ่ง/เดิน" ให้ติ๊กให้
-  ensureToday();
-  if(!state.days[tKey].checks["run"]){
-    state.days[tKey].checks["run"] = true;
-    recalcDayCompletion();
-    saveState(state);
-    renderChecklist();
+/* Pause/Resume */
+function pauseTimer(){
+  if(!timer.running) return;
+  timer.paused = true;
+  timer.lastTs = Date.now();
+  syncButtons();
+  saveTimerState();
+  renderResumeChip();
+}
+function resumeTimer(){
+  if(!timer.running) return;
+  timer.paused = false;
+  timer.lastTs = Date.now();
+  syncButtons();
+  saveTimerState();
+  renderResumeChip();
+}
+
+/* Resume chip */
+function renderResumeChip(){
+  const raw = localStorage.getItem(TIMER_KEY);
+  if(!raw){
+    resumeChip.textContent = "สถานะ: ไม่มี Timer ค้าง";
+    return;
+  }
+  const s = safeJSONParse(raw, null);
+  if(!s || !s.running){
+    resumeChip.textContent = "สถานะ: ไม่มี Timer ค้าง";
+    return;
+  }
+  if(s.paused){
+    resumeChip.textContent = "สถานะ: Timer พักค้างอยู่ (กด ต่อ ได้)";
+  } else {
+    resumeChip.textContent = "สถานะ: Timer กำลังทำงาน (ออกหน้าแล้วกลับมาจะต่อได้)";
   }
 }
 
-/* ปุ่มควบคุม */
-startBtn.addEventListener("click", ()=>{
-  // ต้องเรียกจากการกดปุ่มเพื่อให้เสียงทำงาน
-  ensureAudio();
+/* Load timer state (resume-safe) */
+async function loadTimerState(){
+  const raw = localStorage.getItem(TIMER_KEY);
+  if(!raw) return;
 
-  // แจ้งการรองรับ
+  const s = safeJSONParse(raw, null);
+  if(!s) return;
+
+  // restore inputs
+  fastMinEl.value = s.fastMin ?? 1;
+  slowMinEl.value = s.slowMin ?? 1;
+  roundsEl.value  = s.rounds  ?? 10;
+  updateTotalTime();
+
+  timer.running  = !!s.running;
+  timer.paused   = !!s.paused;
+  timer.phase    = s.phase || "ready";
+  timer.roundNow = s.roundNow || 0;
+  timer.roundMax = s.roundMax || 0;
+  timer.secLeft  = s.secLeft || 0;
+  timer.lastTs   = s.lastTs || Date.now();
+
+  // If it was running and not paused, advance by time away
+  if(timer.running && !timer.paused){
+    const now = Date.now();
+    const elapsedAway = Math.floor((now - timer.lastTs)/1000);
+    timer.lastTs = now;
+    await advanceBy(elapsedAway, false);
+  }
+
+  // Render
+  setPhase(timer.phase, timer.secLeft);
+  syncButtons();
+  saveTimerState();
+  renderResumeChip();
+
+  // Restart internal tick loop if running
+  if(timer.running){
+    if(timer.tickId) clearInterval(timer.tickId);
+    timer.tickId = setInterval(async ()=>{
+      if(!timer.running) return;
+      if(timer.paused){
+        timer.lastTs = Date.now();
+        saveTimerState();
+        return;
+      }
+      const now = Date.now();
+      const elapsed = Math.floor((now - (timer.lastTs || now))/1000);
+      timer.lastTs = now;
+
+      await advanceBy(elapsed, false);
+      setPhase(timer.phase, timer.secLeft);
+      syncButtons();
+      saveTimerState();
+
+      if(!timer.running && timer.phase === "done"){
+        stopTimer(false);
+      }
+    }, 1000);
+  }
+}
+
+/* Auto-check helper */
+function autoCheck(id, value=true){
+  ensureToday();
+  appState.days[tKey].checks[id] = value;
+  recalcDayCompletion();
+  saveAppState();
+  renderChecklist();
+}
+
+/* Buttons */
+startBtn.addEventListener("click", async ()=>{
+  // first user gesture -> enable audio + show support
+  ensureAudio();
   const vib = !!navigator.vibrate;
   supportInfo.textContent = vib
     ? "รองรับสั่น ✅ (ถ้าเปิดโหมดสั่น/ไม่ปิด Haptics)"
-    : "เครื่อง/เบราว์เซอร์นี้อาจไม่รองรับสั่น (iPhone มักไม่สั่น)";
+    : "อาจไม่รองรับสั่น (iPhone มักไม่สั่นในเว็บ)";
 
-  startTimer();
+  await startTimer();
 });
 
-pauseBtn.addEventListener("click", ()=>{
-  if(!timer.running) return;
-  timer.paused = true;
-  pauseBtn.disabled = true;
-  resumeBtn.disabled = false;
+pauseBtn.addEventListener("click", pauseTimer);
+resumeBtn.addEventListener("click", resumeTimer);
+stopBtn.addEventListener("click", ()=>stopTimer(false));
+
+/* If user leaves/returns, keep saving + resume correctly */
+document.addEventListener("visibilitychange", async ()=>{
+  if(document.visibilityState === "hidden"){
+    saveTimerState();
+    saveAppState();
+} else {
+  const nowKey = todayKey();
+  if(nowKey !== tKey){
+    tKey = nowKey;
+    renderAll();
+    await loadTimerState();
+    return;
+  }
+  await loadTimerState();
+  await warmOnVisible();
+}
+
 });
 
-resumeBtn.addEventListener("click", ()=>{
-  if(!timer.running) return;
-  timer.paused = false;
-  pauseBtn.disabled = false;
-  resumeBtn.disabled = true;
+
+/* ===========================
+   PLAN + LEVEL UI
+=========================== */
+function applyLevelPreset(){
+  const {levelObj} = computeWeekAndLevel();
+  fastMinEl.value = levelObj.run.fastMin;
+  slowMinEl.value = levelObj.run.slowMin;
+  roundsEl.value  = levelObj.run.rounds;
+  updateTotalTime();
+  // save inputs as part of timer state snapshot too
+  saveTimerState();
+}
+function renderPlanAndLevel(){
+  const focus = getTodayFocus();
+  focusChip.textContent = "โหมดวันนี้: " + focus.label;
+
+  planList.innerHTML = "";
+  focus.tasks.forEach(t=>{
+    const li = document.createElement("li");
+    li.textContent = t;
+    planList.appendChild(li);
+  });
+
+  const {week, level, levelObj, startSet} = computeWeekAndLevel();
+  levelBadge.textContent = level;
+  weekBadge.textContent = week;
+
+  // start date input
+  programStartDateEl.value = appState.programStartDate || "";
+
+  // level details
+  levelDetails.innerHTML = `
+    <b>รายละเอียดเลเวล (อิง InBody: ขาแข็งอยู่แล้ว → เสริมบนลำตัว + Core)</b><br><br>
+    <span class="chip">ตอนนี้: Level ${level} (สัปดาห์ ${levelObj.weeks})</span>
+    <div style="margin-top:10px"></div>
+    ${levelObj.notes.map(x=>`• ${x}`).join("<br>")}
+    <div style="margin-top:10px"></div>
+    <span class="mini">${startSet ? "ระบบนับจากวันเริ่มโปรแกรมของคุณ" : "ยังไม่ได้ตั้งวันเริ่มโปรแกรม (แนะนำกด “เริ่มวันนี้”)"} </span>
+  `;
+
+  // Resume chip already handled by renderResumeChip()
+}
+
+applyLevelPresetBtn.addEventListener("click", ()=>{
+  applyLevelPreset();
+  alert("ตั้งค่า Timer ตามเลเวลแล้ว ✅");
 });
 
-stopBtn.addEventListener("click", ()=>{
-  stopTimer();
+markPlanBtn.addEventListener("click", ()=>{
+  const focus = getTodayFocus();
+  if(focus.ids.length === 0){
+    alert("วันนี้เป็นวันพัก (ไม่ต้องติ๊กก็ได้) 🙂");
+    return;
+  }
+  focus.ids.forEach(id=>autoCheck(id,true));
+  alert("ติ๊กตามแผนวันนี้แล้ว ✅");
 });
 
-/* เริ่มต้น */
-renderChecklist();
-stopTimer();
+/* Program start date controls */
+setStartTodayBtn.addEventListener("click", ()=>{
+  const tk = todayKey();
+  appState.programStartDate = tk;
+  saveAppState();
+  renderPlanAndLevel();
+  // also apply preset immediately
+  applyLevelPreset();
+  alert("ตั้งวันเริ่มโปรแกรมเป็นวันนี้แล้ว ✅");
+});
+
+programStartDateEl.addEventListener("change", ()=>{
+  const v = programStartDateEl.value;
+  if(!v) return;
+  appState.programStartDate = v;
+  saveAppState();
+  renderPlanAndLevel();
+});
+
+/* ===========================
+   RENDER ALL
+=========================== */
+function renderAll(){
+  ensureToday();
+  renderWarmup();
+  renderChecklist();
+  renderPlanAndLevel();
+  updateTotalTime();
+  renderResumeChip();
+}
+
+
+/* ===========================
+   INIT
+=========================== */
+(async function init(){
+  // If no program start date, prefill input empty (user can set)
+  renderAll();
+  await loadTimerState();
+
+  // If no timer state, set to ready UI
+  if(!localStorage.getItem(TIMER_KEY)){
+    stopTimer(true);
+  } else {
+    syncButtons();
+  }
+})();
 </script>
 </body>
 </html>
